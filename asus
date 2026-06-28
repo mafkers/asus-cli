@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+resolve_script_dir() {
+  local src="${BASH_SOURCE[0]}"
+  while [ -L "$src" ]; do
+    local dir
+    dir="$(cd -P "$(dirname "$src")" && pwd)"
+    src="$(readlink "$src")"
+    [[ "$src" != /* ]] && src="$dir/$src"
+  done
+  cd -P "$(dirname "$src")" && pwd
+}
+
+SCRIPT_DIR="$(resolve_script_dir)"
+
+# shellcheck source=lib/colors.sh
+source "$SCRIPT_DIR/lib/colors.sh"
+# shellcheck source=lib/common.sh
+source "$SCRIPT_DIR/lib/common.sh"
+
+# shellcheck source=lib/battery.sh
+source "$SCRIPT_DIR/lib/battery.sh"
+# shellcheck source=lib/mode.sh
+source "$SCRIPT_DIR/lib/mode.sh"
+# shellcheck source=lib/info.sh
+source "$SCRIPT_DIR/lib/info.sh"
+# shellcheck source=lib/health.sh
+source "$SCRIPT_DIR/lib/health.sh"
+# shellcheck source=lib/cpu.sh
+source "$SCRIPT_DIR/lib/cpu.sh"
+# shellcheck source=lib/firmware.sh
+source "$SCRIPT_DIR/lib/firmware.sh"
+# shellcheck source=lib/status.sh
+source "$SCRIPT_DIR/lib/status.sh"
+# shellcheck source=lib/doctor.sh
+source "$SCRIPT_DIR/lib/doctor.sh"
+# shellcheck source=lib/capabilities.sh
+source "$SCRIPT_DIR/lib/capabilities.sh"
+# shellcheck source=lib/monitor.sh
+source "$SCRIPT_DIR/lib/monitor.sh"
+
+asus_usage() {
+  cat <<'EOF'
+ASUS Linux Utility
+
+Usage:
+  asus <command> [options]
+
+Commands:
+  help            Show this help
+  version         Show version
+  info            Show system information
+  doctor          Run diagnostics
+  status          Show current status
+  monitor         Live status monitor
+  battery         Show or set battery threshold
+  mode            Show or set power mode
+  health          Show battery health
+  cpu             Show CPU information
+  firmware        Show firmware / BIOS information
+  capabilities    Show supported features
+
+Examples:
+  asus battery
+  asus battery 80
+  asus mode
+  asus mode performance
+  asus doctor
+  asus status
+  asus monitor
+  asus capabilities
+
+Notes:
+  - Use "asus <command> -h" for command-specific help.
+  - Battery threshold uses sysfs charge_control_end_threshold when available.
+  - Mode uses powerprofilesctl if present, otherwise platform_profile sysfs.
+EOF
+}
+
+asus_version() {
+  printf '%s %s\n' "$ASUS_APP_NAME" "$ASUS_APP_VERSION"
+}
+
+main() {
+  local cmd="${1:-help}"
+  shift || true
+
+  case "$cmd" in
+    -h|--help|help)
+      asus_usage
+      ;;
+    -v|--version|version)
+      asus_version
+      ;;
+    info)
+      asus_info_cmd "$@"
+      ;;
+    doctor)
+      asus_doctor_cmd "$@"
+      ;;
+    status)
+      asus_status_cmd "$@"
+      ;;
+    monitor)
+      asus_monitor_cmd "$@"
+      ;;
+    battery)
+      asus_battery_cmd "$@"
+      ;;
+    mode)
+      asus_mode_cmd "$@"
+      ;;
+    health)
+      asus_health_cmd "$@"
+      ;;
+    cpu)
+      asus_cpu_cmd "$@"
+      ;;
+    firmware)
+      asus_firmware_cmd "$@"
+      ;;
+    capabilities)
+      asus_capabilities_cmd "$@"
+      ;;
+    *)
+      die "unknown command: $cmd (try: asus help)"
+      ;;
+  esac
+}
+
+main "$@"

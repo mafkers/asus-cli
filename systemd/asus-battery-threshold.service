@@ -1,0 +1,11 @@
+[Unit]
+Description=ASUS battery threshold helper
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/asus battery 80
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
